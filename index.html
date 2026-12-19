@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar System Trainer — Science Olympiad B</title>
+<style>
+:root{--bg:#0b1026;--card:#171e3d;--card2:#1f2750;--text:#eef1ff;--muted:#a7b0d8;--accent:#ffb703;--accent2:#4cc9f0;--good:#2ec4b6;--bad:#ef476f;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#26306b,var(--bg));color:var(--text);min-height:100vh;padding:16px}
+.wrap{max-width:860px;margin:0 auto}
+header{text-align:center;padding:14px 0 6px}
+h1{font-size:clamp(1.6rem,5vw,2.4rem)}
+.sub{color:var(--muted);margin-top:4px}
+.card{background:var(--card);border:1px solid #2b3565;border-radius:var(--radius);padding:16px;margin:14px 0}
+h2{font-size:1.1rem;margin-bottom:10px}
+.profiles{display:flex;flex-wrap:wrap;gap:10px}
+.profile{flex:1 1 150px;background:var(--card2);border:3px solid transparent;border-radius:var(--radius);padding:12px;text-align:center;cursor:pointer;color:var(--text);font:inherit}
+.profile.active{border-color:var(--accent)}
+.avatar{font-size:3rem;line-height:1.1}
+.pname{font-weight:700;font-size:1.05rem}
+.stage{color:var(--accent);font-weight:600;font-size:.9rem}
+.meta{color:var(--muted);font-size:.85rem}
+.bar{background:#0d1330;border-radius:99px;height:10px;overflow:hidden;margin:8px 0 4px}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px;transition:width .4s}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+button.btn{background:var(--accent);color:#231a00;border:0;border-radius:12px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit}
+button.btn.alt{background:var(--accent2);color:#04222e}
+button.btn.ghost{background:var(--card2);color:var(--text);border:1px solid #39437a}
+button.btn:disabled{opacity:.45;cursor:default}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.cat{background:var(--card2);border:1px solid #39437a;border-radius:12px;padding:12px;text-align:left;color:var(--text);cursor:pointer;font:inherit}
+.cat b{display:block;margin-bottom:4px}
+input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #39437a;background:#0d1330;color:var(--text);font-size:1rem;margin-bottom:10px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pick button{font-size:1.6rem;background:var(--card2);border:3px solid transparent;border-radius:12px;padding:6px 10px;cursor:pointer}
+.pick button.sel{border-color:var(--accent)}
+.pick button.swatch{width:42px;height:42px;font-size:0}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 6px;border-bottom:1px solid #2b3565;text-align:left}
+.hidden{display:none}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.question{font-size:1.25rem;font-weight:600;line-height:1.45;margin-bottom:14px}
+.opts{display:grid;gap:10px}
+.opt{background:var(--card2);border:2px solid #39437a;color:var(--text);border-radius:12px;padding:14px;text-align:left;font-size:1rem;cursor:pointer;font-family:inherit}
+.opt.correct{border-color:var(--good);background:#123f3a}
+.opt.wrong{border-color:var(--bad);background:#47202f}
+.opt:disabled{cursor:default;opacity:.92}
+.explain{background:#0d1330;border-left:4px solid var(--accent2);border-radius:8px;padding:12px;margin-top:14px;line-height:1.5}
+.fighters{display:flex;align-items:center;gap:12px;justify-content:space-between;text-align:center}
+.fighter{flex:1}
+.fighter .avatar{font-size:2.6rem}
+.hpbar{background:#0d1330;border-radius:99px;height:14px;overflow:hidden;margin-top:6px}
+.hpbar>div{height:100%;background:linear-gradient(90deg,var(--good),#8bf0c9);transition:width .4s}
+.vs{font-weight:800;color:var(--accent);font-size:1.2rem}
+.timerwrap{background:#0d1330;border-radius:99px;height:10px;overflow:hidden;margin:12px 0}
+#timerbar{height:100%;background:var(--accent);transition:width 1s linear}
+.banner{text-align:center;font-size:1.3rem;font-weight:800;padding:10px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 0}
+@media(max-width:560px){.fighter .avatar{font-size:2rem}.question{font-size:1.1rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>🪐 Solar System Trainer</h1>
+<p class="sub">Science Olympiad Division B — Habitability in and beyond the Solar System</p>
+</header>
+
+<main id="home">
+<section class="card"><h2>👩‍🚀 Choose your player</h2><div class="profiles" id="profiles"></div></section>
+
+<section class="card"><h2>🎮 Play</h2>
+<div class="modes">
+<button class="btn" id="btnMixed">🌌 Mixed Workout<br><small>10 questions, all categories</small></button>
+<button class="btn alt" id="btnFightCpu">⚔️ Avatar Fight vs CPU<br><small>30 seconds per question</small></button>
+<button class="btn ghost" id="btnFightPass">🤝 Avatar Fight: Pass &amp; Play<br><small>Two players, one device</small></button>
+</div>
+<div id="passPick" class="hidden" style="margin-top:12px"></div>
+</section>
+
+<section class="card"><h2>📚 Practice a category</h2><div class="cats" id="cats"></div></section>
+
+<section class="card"><h2>🏆 Leaderboard (this device)</h2><div id="board"></div></section>
+
+<section class="card"><h2>➕ New player</h2>
+<input type="text" id="newName" maxlength="20" placeholder="Your name">
+<div class="meta">Pick a species:</div><div class="pick" id="speciesPick"></div>
+<div class="meta">Pick a color:</div><div class="pick" id="colorPick"></div>
+<button class="btn alt" id="btnCreate">Create profile</button>
+</section>
+</main>
+
+<main id="quiz" class="hidden">
+<section class="card" id="fightCard">
+<div class="fighters">
+<div class="fighter"><div class="avatar" id="f1Avatar"></div><div class="pname" id="f1Name"></div><div class="hpbar"><div id="f1Hp"></div></div><div class="meta" id="f1HpText"></div></div>
+<div class="vs">VS</div>
+<div class="fighter"><div class="avatar" id="f2Avatar"></div><div class="pname" id="f2Name"></div><div class="hpbar"><div id="f2Hp"></div></div><div class="meta" id="f2HpText"></div></div>
+</div>
+<div class="timerwrap"><div id="timerbar"></div></div>
+</section>
+<section class="card">
+<div class="qmeta"><span id="qCat"></span><span id="qProg"></span><span id="qTurn"></span></div>
+<div class="question" id="qText"></div>
+<div class="opts" id="qOpts"></div>
+<div class="explain hidden" id="qExplain"></div>
+<div class="banner hidden" id="qBanner"></div>
+<button class="btn hidden" id="btnNext" style="width:100%;margin-top:14px">Next ➜</button>
+<button class="btn ghost" id="btnQuit" style="width:100%;margin-top:10px">Quit to home</button>
+</section>
+</main>
+
+<footer>Progress is saved in this browser (localStorage). Math &amp; Physics questions count double in Mixed Workout and Avatar Fight — no calculator needed! 🧮</footer>
+</div>
+
+<script>
+"use strict";
+const CATS = ["Venus & Mars", "Ocean Moons", "Makemake, Bennu & 67P", "Habitability", "Exoplanets", "Missions & Telescopes", "Math & Physics"];
+const QUESTIONS = [{"cat": 0, "q": "Why is Venus's surface about 465°C, hotter than Mercury's?", "options": ["A runaway greenhouse effect from its thick CO₂ atmosphere", "It is closer to the Sun than Mercury", "Its clouds reflect heat back from space", "Its surface is covered in lava everywhere"], "answer": 0, "explain": "Venus's dense carbon dioxide atmosphere traps outgoing infrared radiation, heating the surface to about 465°C."}, {"cat": 0, "q": "What is the surface pressure on Venus, roughly?", "options": ["About 1,000 times Earth's", "About 92 times Earth's sea-level pressure", "About half of Earth's", "About the same as Earth's"], "answer": 1, "explain": "Venus's atmosphere is so massive that surface pressure is ~92 bar, like being 900 m under Earth's ocean."}, {"cat": 0, "q": "Venus rotates in which unusual way?", "options": ["Backwards (retrograde) and very slowly", "It does not rotate at all", "On its side like Uranus", "Forwards, once every 10 hours"], "answer": 0, "explain": "Venus spins retrograde; one rotation takes 243 Earth days, longer than its 225-day year."}, {"cat": 0, "q": "What are Venus's bright clouds mostly made of?", "options": ["Sulfuric acid droplets", "Liquid methane", "Carbon dioxide snow", "Water ice crystals"], "answer": 0, "explain": "Venus's clouds are sulfuric acid aerosols, which is why they are so reflective and corrosive."}, {"cat": 0, "q": "How do scientists map Venus's surface despite its clouds?", "options": ["X-ray telescopes", "They cannot map it at all", "Visible-light telescopes", "Radar, which passes through the clouds"], "answer": 3, "explain": "Radar wavelengths penetrate Venus's clouds; NASA's Magellan mapped the surface this way."}, {"cat": 0, "q": "What are the large circular features on Venus called coronae thought to be?", "options": ["Ancient ocean basins", "Signs of hot material rising from below the crust", "Impact craters filled with water", "Polar ice caps"], "answer": 1, "explain": "Coronae are ring-like structures likely formed by mantle plumes pushing up and fracturing the crust."}, {"cat": 0, "q": "Venus has surprisingly few impact craters. What does that suggest?", "options": ["Its surface is geologically young, resurfaced within roughly the last billion years", "Nothing ever hits Venus", "Craters are hidden under oceans", "Venus formed only recently"], "answer": 0, "explain": "A lack of craters means lava flows or global resurfacing erased older ones."}, {"cat": 0, "q": "Which gas detected in Venus's clouds sparked debate about possible microbes?", "options": ["Oxygen", "Phosphine", "Chlorine", "Methane"], "answer": 1, "explain": "A reported phosphine signal in 2020 was debated because on Earth phosphine is linked to life or industry."}, {"cat": 0, "q": "What is the tallest volcano in the solar system, on Mars?", "options": ["Tharsis Rise", "Olympus Mons", "Elysium Mons", "Maxwell Montes"], "answer": 1, "explain": "Olympus Mons is a shield volcano about 22 km tall, roughly 2.5 times Everest's height above sea level."}, {"cat": 0, "q": "Jezero Crater, where Perseverance landed, was chosen because it once held…", "options": ["A deep ocean trench", "A glacier 10 km thick", "A lake with a river delta", "A lava tube city"], "answer": 2, "explain": "Jezero's delta sediments could preserve signs of past life in an ancient Martian lake."}, {"cat": 0, "q": "What is Mars's atmosphere mostly made of?", "options": ["Methane", "Water vapor", "Nitrogen and oxygen like Earth", "Carbon dioxide, and it is very thin"], "answer": 3, "explain": "Mars's air is ~95% CO₂ but only about 1% as thick as Earth's, so liquid water is unstable at the surface today."}, {"cat": 0, "q": "Mars's seasonal polar caps grow and shrink mainly because of…", "options": ["Carbon dioxide freezing out and sublimating", "Volcanic eruptions", "Dust storms", "Ocean tides"], "answer": 0, "explain": "Each winter CO₂ frost condenses at the pole; in spring it sublimates back into the atmosphere."}, {"cat": 0, "q": "What do dried river valleys and lake beds on Mars tell us?", "options": ["Mars still has rivers today", "Liquid water once flowed on the surface billions of years ago", "Mars was always frozen solid", "Water only arrived recently by comet"], "answer": 1, "explain": "Valley networks and deltas show early Mars was warmer and wetter."}, {"cat": 0, "q": "Why is Mars red?", "options": ["Copper deposits everywhere", "Red algae", "Iron oxide (rust) in its surface dust", "Sunset-colored clouds"], "answer": 2, "explain": "Oxidized iron minerals give Martian dust its rusty color."}, {"cat": 0, "q": "What are Phobos and Deimos?", "options": ["Mars's two small moons", "Two Martian volcanoes", "Two polar caps", "Two rovers"], "answer": 0, "explain": "Phobos and Deimos are small, irregular moons, possibly captured asteroids."}, {"cat": 0, "q": "Mars today has no global magnetic field. What happened?", "options": ["The Sun stole it", "It never had a core", "Its core dynamo shut down early, leaving only magnetized patches of crust", "It flips every year"], "answer": 2, "explain": "Ancient crustal magnetism remains, but the global dynamo stopped billions of years ago, helping the atmosphere escape."}, {"cat": 0, "q": "Perchlorate salts found in Martian soil are interesting because they…", "options": ["Are made only by life", "Make soil edible", "Glow in the dark", "Can lower water's freezing point, making brines possible"], "answer": 3, "explain": "Perchlorates let salty water stay liquid below 0°C, though they are toxic to humans."}, {"cat": 0, "q": "Valles Marineris on Mars is…", "options": ["An ocean", "A polar crater", "A mountain range", "A canyon system thousands of kilometers long"], "answer": 3, "explain": "Valles Marineris stretches ~4,000 km, about the width of the United States."}, {"cat": 1, "q": "Why do scientists think Europa has a salty ocean under its ice?", "options": ["Its surface is blue water", "It rains on Europa", "Astronauts drilled into it", "Its magnetic field response suggests a conducting liquid layer"], "answer": 3, "explain": "Galileo found Europa's induced magnetic field, best explained by a salty subsurface ocean."}, {"cat": 1, "q": "The long reddish cracks across Europa are called…", "options": ["Tesserae", "Coronae", "Tiger stripes", "Lineae"], "answer": 3, "explain": "Lineae are fractures in Europa's ice shell, possibly where ocean material reaches the surface."}, {"cat": 1, "q": "Europa's 'chaos terrain' is thought to form when…", "options": ["Craters overlap", "Volcanoes erupt lava", "Ice blocks break up and refreeze, possibly over meltwater", "Tides stop"], "answer": 2, "explain": "Chaos regions look like jumbled ice rafts frozen into a matrix."}, {"cat": 1, "q": "Which moon is the largest in the solar system?", "options": ["Ganymede", "Callisto", "Europa", "Titan"], "answer": 0, "explain": "Ganymede is bigger than Mercury and is Jupiter's largest moon."}, {"cat": 1, "q": "What is special about Ganymede's magnetic field?", "options": ["It is stronger than Jupiter's", "It has none at all", "It is the only moon known to generate its own", "It flips daily"], "answer": 2, "explain": "Ganymede has an intrinsic magnetic field, unique among moons."}, {"cat": 1, "q": "Ganymede's grooved terrain suggests…", "options": ["Its icy crust stretched and cracked in the past", "Impact craters only", "It is made of metal", "Rivers carved it yesterday"], "answer": 0, "explain": "Grooves are tectonic features from crustal extension, possibly linked to ocean freezing."}, {"cat": 1, "q": "Enceladus sprays water into space from…", "options": ["Its equator volcanoes", "Its rings", "A giant geyser at the north pole", "Cracks called tiger stripes near its south pole"], "answer": 3, "explain": "Cassini flew through plumes erupting from Enceladus's south polar tiger stripes."}, {"cat": 1, "q": "Tiny silica grains in Enceladus's plume suggest…", "options": ["Frozen comets", "Sandstorms", "Life has been confirmed", "Hot water reacting with rock on the ocean floor (hydrothermal activity)"], "answer": 3, "explain": "Silica nanoparticles form in hot water, hinting at hydrothermal vents like Earth's."}, {"cat": 1, "q": "Enceladus's plumes supply material to which ring of Saturn?", "options": ["The E ring", "The A ring", "Saturn has no such ring", "The B ring"], "answer": 0, "explain": "Plume ice particles feed Saturn's diffuse E ring."}, {"cat": 1, "q": "How do we know Enceladus's ocean is global, not just a south-pole sea?", "options": ["The moon wobbles (librates) as if its shell is decoupled from its core", "Cassini landed everywhere", "Its whole surface is liquid", "We drained it"], "answer": 0, "explain": "Enceladus's libration is too large for a solid body, implying a global ocean."}, {"cat": 1, "q": "Titan's atmosphere is mostly…", "options": ["Carbon dioxide", "Hydrogen", "Nitrogen, thicker than Earth's", "Oxygen"], "answer": 2, "explain": "Titan has a dense nitrogen atmosphere with methane, about 1.5 times Earth's surface pressure."}, {"cat": 1, "q": "Titan's lakes and seas, like Kraken Mare, are filled with…", "options": ["Liquid methane and ethane", "Water", "Liquid nitrogen", "Lava"], "answer": 0, "explain": "At −179°C, methane plays the role water plays on Earth, forming lakes, rain, and rivers."}, {"cat": 1, "q": "What gives Titan its orange haze?", "options": ["Rust", "Tholins — complex organic particles formed by sunlight and cosmic rays", "Algae", "Dust storms"], "answer": 1, "explain": "UV light breaks up methane and nitrogen, building orange organic haze particles called tholins."}, {"cat": 1, "q": "Titan's equatorial regions are covered with…", "options": ["Long dunes of organic sand", "Lava flows", "Icebergs", "Water oceans"], "answer": 0, "explain": "Wind-blown hydrocarbon sand forms vast dune fields around Titan's equator."}, {"cat": 1, "q": "Under Titan's ice crust, scientists infer…", "options": ["A methane ocean only", "Nothing — it is solid", "A magma ocean", "A salty water ocean"], "answer": 3, "explain": "Gravity and rotation measurements point to a subsurface water ocean beneath the ice."}, {"cat": 1, "q": "What keeps ocean moons' interiors warm enough for liquid water?", "options": ["Friction from wind", "Nuclear reactors", "Sunlight through the ice", "Tidal heating from their giant planet's gravity"], "answer": 3, "explain": "Repeated gravitational squeezing flexes the moons and generates internal heat."}, {"cat": 1, "q": "Which ocean moon has the thinnest ice shell, maybe only a few km in places?", "options": ["Ganymede", "Enceladus", "Titan", "Callisto"], "answer": 1, "explain": "Enceladus's south polar ice may be only a few kilometers thick, letting plumes escape."}, {"cat": 1, "q": "Europa's thin oxygen exosphere forms mainly from…", "options": ["Its ocean evaporating", "Photosynthesis", "Radiation splitting surface ice molecules", "Volcanoes"], "answer": 2, "explain": "Charged particles from Jupiter split water ice, releasing oxygen — far too thin to breathe."}, {"cat": 2, "q": "Makemake is best described as…", "options": ["A comet with a long tail", "A dwarf planet in the Kuiper Belt", "An asteroid near Earth", "A moon of Neptune"], "answer": 1, "explain": "Makemake is one of the largest Kuiper Belt objects, a dwarf planet beyond Neptune."}, {"cat": 2, "q": "Makemake's surface is covered in frozen…", "options": ["Carbon dioxide snow only", "Water oceans", "Methane ice, reddened by tholins", "Sulfur"], "answer": 2, "explain": "Spectra show methane ice and reddish organic material on Makemake."}, {"cat": 2, "q": "Does Makemake have a thick atmosphere like Pluto's?", "options": ["Yes, thicker than Earth's", "Yes, pure oxygen", "No — occultations show no significant atmosphere", "It has rings of air"], "answer": 2, "explain": "When Makemake passed in front of a star, the star blinked out sharply, ruling out a substantial atmosphere."}, {"cat": 2, "q": "Makemake's small moon is nicknamed…", "options": ["MK 2", "Dysnomia", "Charon", "Phobos"], "answer": 0, "explain": "Hubble discovered Makemake's moon, provisionally called MK 2."}, {"cat": 2, "q": "Makemake is named after…", "options": ["Its discoverer's dog", "A Greek hero", "A creator god of Easter Island (Rapa Nui)", "A Hawaiian volcano"], "answer": 2, "explain": "Makemake was the creation deity of the Rapa Nui people."}, {"cat": 2, "q": "Roughly how wide is Makemake?", "options": ["About 1,430 km across", "About 10,000 km", "About Earth's size", "About 100 km"], "answer": 0, "explain": "Makemake is about two-thirds Pluto's diameter."}, {"cat": 2, "q": "Bennu is a…", "options": ["Moon of Mars", "Dwarf planet", "Comet from the Oort cloud", "Carbon-rich asteroid about 490 m wide"], "answer": 3, "explain": "Bennu is a small near-Earth asteroid rich in carbon and hydrated minerals."}, {"cat": 2, "q": "Which spacecraft collected a sample from Bennu and returned it to Earth?", "options": ["Dawn", "OSIRIS-REx", "Hayabusa2", "Rosetta"], "answer": 1, "explain": "OSIRIS-REx grabbed surface material in 2020 and delivered it to Earth in 2023."}, {"cat": 2, "q": "Bennu's interior is best described as…", "options": ["A rubble pile — loosely bound boulders with lots of empty space", "A single crystal", "Mostly liquid", "Solid iron"], "answer": 0, "explain": "Bennu's low density shows it is a porous pile of rubble from a shattered parent asteroid."}, {"cat": 2, "q": "What force slowly changes Bennu's orbit as sunlight heats it?", "options": ["Magnetism", "Tidal heating", "Solar wind pressure only", "The Yarkovsky effect"], "answer": 3, "explain": "Uneven heat re-radiation nudges Bennu's orbit — important for predicting future close approaches."}, {"cat": 2, "q": "Bennu surprised scientists by occasionally…", "options": ["Glowing green", "Splitting in two", "Growing a tail of ice", "Ejecting small particles from its surface"], "answer": 3, "explain": "OSIRIS-REx saw particle ejection events, possibly from thermal fracturing or impacts."}, {"cat": 2, "q": "Hydrated minerals on Bennu tell us its parent body once had…", "options": ["A thick atmosphere", "Liquid water altering its rocks", "Life for certain", "Oceans on the surface today"], "answer": 1, "explain": "Phyllosilicates form when water reacts with rock, so Bennu's material was once wet."}, {"cat": 2, "q": "Why do scientists track Bennu's orbit so carefully?", "options": ["It blocks GPS", "It has a small chance of impacting Earth in the 2100s", "It will hit the Moon next year", "It is falling into the Sun"], "answer": 1, "explain": "Bennu is a potentially hazardous asteroid; precise tracking refines impact predictions."}, {"cat": 2, "q": "Comet 67P/Churyumov–Gerasimenko is famous for its shape, which looks like…", "options": ["A ring", "A perfect sphere", "A rubber duck — two lobes joined by a neck", "A cube"], "answer": 2, "explain": "67P's two lobes likely merged gently long ago."}, {"cat": 2, "q": "Which mission orbited 67P and landed a probe on it?", "options": ["Rosetta, with the Philae lander", "Cassini-Huygens", "New Horizons", "Stardust"], "answer": 0, "explain": "ESA's Rosetta escorted 67P; Philae made the first comet landing in 2014."}, {"cat": 2, "q": "67P's water has a different deuterium-to-hydrogen ratio than Earth's oceans. That suggests…", "options": ["67P has no water", "Earth's oceans are younger than 67P", "Earth's water did not mainly come from comets like 67P", "Comets brought all Earth's water"], "answer": 2, "explain": "The isotope mismatch argues against Jupiter-family comets as Earth's main water source."}, {"cat": 2, "q": "As 67P approaches the Sun, it grows a coma and tail because…", "options": ["Ice sublimates, releasing gas and dust", "Its gravity increases", "Solar wind paints it", "It catches fire"], "answer": 0, "explain": "Solar heating turns ice directly to gas, carrying dust into a coma and tails."}, {"cat": 2, "q": "Organic molecules found on 67P and Bennu are important because they…", "options": ["Are building blocks that could have been delivered to early Earth", "Are only made by factories", "Cannot survive in space", "Prove life exists there"], "answer": 0, "explain": "Small bodies may have delivered water and organic ingredients for life to young planets."}, {"cat": 3, "q": "Which three ingredients are usually required for habitability as we know it?", "options": ["Ice, rock, and wind", "Liquid water, an energy source, and key chemical elements", "Gravity, moons, and rings", "Sunlight, oxygen, and soil"], "answer": 1, "explain": "Life needs a solvent (water), energy, and elements like carbon, hydrogen, nitrogen, oxygen, phosphorus, sulfur."}, {"cat": 3, "q": "The 'habitable zone' around a star is where…", "options": ["A rocky planet could keep liquid water on its surface", "Telescopes can see clearly", "Planets are safe from asteroids", "Life definitely exists"], "answer": 0, "explain": "It is the distance range where surface liquid water is possible — not a guarantee of life."}, {"cat": 3, "q": "Chemical disequilibrium is a clue for life because…", "options": ["It makes planets glow", "Dead planets always have it", "It only happens in labs", "Living things keep chemicals out of balance, like oxygen and methane together"], "answer": 3, "explain": "Oxygen and methane react away quickly; seeing both suggests something replenishes them."}, {"cat": 3, "q": "Chemolithoautotrophs get energy by…", "options": ["Chemical reactions with inorganic substances like hydrogen or sulfur", "Photosynthesis only", "Eating sunlight", "Hunting other microbes"], "answer": 0, "explain": "These microbes power ecosystems at hydrothermal vents without sunlight."}, {"cat": 3, "q": "Tardigrades are famous extremophiles because they can survive…", "options": ["Inside stars", "Without any water forever while active", "Being eaten", "Extreme cold, radiation, drying out, and even space vacuum"], "answer": 3, "explain": "Tardigrades enter a dormant state that withstands astonishing extremes."}, {"cat": 3, "q": "Brines (very salty water) can stay liquid below 0°C because salt…", "options": ["Blocks sunlight", "Lowers water's freezing point", "Makes ice heavier", "Heats the water"], "answer": 1, "explain": "Dissolved salts depress the freezing point, allowing liquid brines on cold worlds."}, {"cat": 3, "q": "Clathrates are…", "options": ["Frozen lava", "Ice cages that trap gas molecules like methane", "A type of rock", "Living cells"], "answer": 1, "explain": "Clathrate hydrates store methane inside water-ice crystal cages."}, {"cat": 3, "q": "Amorphous ice differs from ordinary crystalline ice because its molecules are…", "options": ["Disordered, formed at very low temperatures", "Arranged in perfect hexagons", "Made of CO₂", "Liquid"], "answer": 0, "explain": "Amorphous ice forms in cold space and can trap gases that release when warmed."}, {"cat": 3, "q": "Lipids are essential to life mainly because they…", "options": ["Make bones", "Store genetic code", "Form membranes that separate a cell from its surroundings", "Carry oxygen"], "answer": 2, "explain": "Lipid bilayers form cell membranes."}, {"cat": 3, "q": "Nucleic acids (DNA/RNA) are life's…", "options": ["Information-storage molecules", "Energy currency only", "Building blocks of shells", "Pigments"], "answer": 0, "explain": "DNA and RNA store and transmit genetic instructions."}, {"cat": 3, "q": "Proteins are built from…", "options": ["Amino acids", "Sugars only", "Fatty acids only", "Nucleotides"], "answer": 0, "explain": "Chains of amino acids fold into proteins that do most of the cell's work."}, {"cat": 3, "q": "Carbohydrates serve life mainly as…", "options": ["Membranes", "Hormones only", "Energy stores and structural materials", "Genetic code"], "answer": 2, "explain": "Sugars and starches store energy; cellulose builds plant cell walls."}, {"cat": 3, "q": "Serpentinization is a water-rock reaction that produces…", "options": ["Gold", "Methane ice only", "Hydrogen, which microbes can use for energy", "Oxygen gas"], "answer": 2, "explain": "Water reacting with olivine-rich rock releases hydrogen, feeding subsurface ecosystems."}, {"cat": 3, "q": "A planet keeps its atmosphere better if it has…", "options": ["Many volcanoes only", "A very hot exosphere", "Strong gravity and a cooler upper atmosphere (less escape)", "No magnetic field and low gravity"], "answer": 2, "explain": "Escape depends on gravity vs. molecular speeds; light gases escape easiest."}, {"cat": 3, "q": "Tidal heating can make a moon habitable by…", "options": ["Making days longer", "Creating an atmosphere of oxygen", "Keeping a subsurface ocean liquid far from the Sun", "Stopping radiation"], "answer": 2, "explain": "Gravitational flexing supplies heat independent of sunlight."}, {"cat": 3, "q": "Spectral features in an exoplanet's atmosphere can reveal…", "options": ["Which gases are present, from absorption at specific wavelengths", "Its magnetic field directly", "Its exact age", "Whether it has cities"], "answer": 0, "explain": "Each molecule absorbs characteristic wavelengths — a chemical fingerprint."}, {"cat": 3, "q": "Earth's long-term climate is stabilized partly by the carbonate-silicate cycle, which…", "options": ["Needs no water", "Works in a single day", "Adds CO₂ when warm", "Buries CO₂ in rocks faster when the planet warms"], "answer": 3, "explain": "Weathering feedback acts like a thermostat over millions of years."}, {"cat": 3, "q": "Hydrothermal vents on Earth's ocean floor prove life can thrive…", "options": ["Only with oxygen", "Only in warm shallow seas", "Without sunlight, powered by chemical energy", "Without water"], "answer": 2, "explain": "Vent ecosystems run on chemosynthesis, a model for ocean moons."}, {"cat": 4, "q": "TRAPPIST-1 is famous for having…", "options": ["One giant gas planet", "Seven Earth-sized rocky planets", "No planets", "A ring system"], "answer": 1, "explain": "Seven roughly Earth-size worlds orbit this ultracool dwarf star."}, {"cat": 4, "q": "How many TRAPPIST-1 planets lie in or near the habitable zone?", "options": ["All seven", "None", "Three (e, f, and g)", "One"], "answer": 2, "explain": "TRAPPIST-1 e, f, and g receive suitable starlight for possible surface water."}, {"cat": 4, "q": "TRAPPIST-1's star is a…", "options": ["Small, cool red dwarf (ultracool dwarf)", "White dwarf", "Blue giant", "Sun-like G star"], "answer": 0, "explain": "Its tiny star lets planets transit often and deeply, easing study."}, {"cat": 4, "q": "Kepler-452b was nicknamed Earth's 'cousin' because it…", "options": ["Orbits a Sun-like star in the habitable zone, slightly larger than Earth", "Orbits our Sun", "Has confirmed oceans", "Is exactly Earth's twin"], "answer": 0, "explain": "Kepler-452b is ~1.6 Earth radii with a 385-day year around a G-type star."}, {"cat": 4, "q": "LHS 1140 b is promising because measurements show it is…", "options": ["A dense, rocky super-Earth in its star's habitable zone", "Made of diamond for certain", "Outside any habitable zone", "A gas giant"], "answer": 0, "explain": "Its mass and radius imply a rocky composition; it may hold water or ice."}, {"cat": 4, "q": "The transit method detects a planet when it…", "options": ["Emits radio waves", "Blocks a telescope", "Reflects a laser", "Passes in front of its star, dimming the light slightly"], "answer": 3, "explain": "Repeated dips in starlight reveal planet size and orbital period."}, {"cat": 4, "q": "Transit depth depends on…", "options": ["The planet's color", "The star's age", "The planet's area compared with the star's area", "The telescope's size"], "answer": 2, "explain": "Depth ≈ (Rp/R★)² — bigger planets around smaller stars give deeper transits."}, {"cat": 4, "q": "The radial velocity method measures…", "options": ["The planet's temperature", "Starlight dimming", "The star wobbling toward and away from us due to the planet's gravity", "The planet's shadow"], "answer": 2, "explain": "Doppler shifts of starlight reveal the wobble and planet mass (minimum mass)."}, {"cat": 4, "q": "Radial velocity alone gives a planet's…", "options": ["Atmosphere recipe", "Minimum mass, because orbital tilt is unknown", "Exact radius", "Surface temperature"], "answer": 1, "explain": "Without knowing inclination, we get m·sin(i), a lower limit on mass."}, {"cat": 4, "q": "Gravitational microlensing detects planets when…", "options": ["Two stars collide", "A foreground star's gravity briefly magnifies a background star, with a planet adding a blip", "A planet eclipses Earth", "A planet lenses a telescope"], "answer": 1, "explain": "Microlensing can find cold, distant planets, but events rarely repeat."}, {"cat": 4, "q": "Direct imaging works best for planets that are…", "options": ["Old and cold", "Young, massive, and far from their star", "Small and close-in", "In the habitable zone of red dwarfs"], "answer": 1, "explain": "A coronagraph blocks starlight; young giants still glow with formation heat."}, {"cat": 4, "q": "Transmission spectroscopy studies an exoplanet's atmosphere by…", "options": ["Measuring gravity", "Starlight filtering through the atmosphere during transit", "Landing a probe", "Listening to radio"], "answer": 1, "explain": "Gases absorb specific wavelengths, imprinting on the transit spectrum."}, {"cat": 4, "q": "A secondary eclipse (planet passing behind its star) lets astronomers measure…", "options": ["The planet's own thermal emission", "Its moons", "Its magnetic field", "Its rotation only"], "answer": 0, "explain": "The drop in total light when the planet hides reveals its dayside glow."}, {"cat": 4, "q": "Planets in a red dwarf's habitable zone risk being…", "options": ["Tidally locked, with one side always facing the star", "Ejected immediately", "Spinning too fast", "Too far from the star"], "answer": 0, "explain": "Close-in orbits can synchronize rotation, creating permanent day and night sides."}, {"cat": 4, "q": "Red dwarf flares are a habitability concern because they can…", "options": ["Make planets spin faster", "Strip atmospheres and bathe planets in UV/X-rays", "Create oceans", "Freeze planets instantly"], "answer": 1, "explain": "Young active red dwarfs may erode atmospheres of close planets."}, {"cat": 4, "q": "Equilibrium temperature of a planet depends on…", "options": ["Its name", "Telescope sensitivity", "Starlight received and albedo (reflectivity)", "Its moons"], "answer": 2, "explain": "Higher albedo reflects more light, lowering equilibrium temperature."}, {"cat": 4, "q": "Transit timing variations can reveal…", "options": ["Additional planets tugging on the transiting one", "Surface oceans", "The star's age", "Volcanoes"], "answer": 0, "explain": "Gravity from companions makes transits arrive early or late."}, {"cat": 4, "q": "Why is measuring both mass and radius valuable?", "options": ["They prove life", "They give the planet's color", "Together they give density, hinting at rocky vs. gaseous composition", "They measure its weather"], "answer": 2, "explain": "Density distinguishes iron/rock worlds from water or gas-rich ones."}, {"cat": 5, "q": "ESA's Venus Express mainly studied…", "options": ["Mars's poles", "Venus's atmosphere and plasma environment from polar orbit", "Titan's lakes", "Venus's surface with a lander"], "answer": 1, "explain": "Venus Express orbited Venus 2006–2014, studying clouds, winds, and atmospheric escape."}, {"cat": 5, "q": "NASA's DAVINCI mission will…", "options": ["Sample Bennu", "Land a rover on Venus", "Drop a probe through Venus's atmosphere to measure gases and image the surface", "Orbit Titan"], "answer": 2, "explain": "DAVINCI's descent probe will analyze noble gases and chemistry down to the surface."}, {"cat": 5, "q": "VERITAS will map Venus using…", "options": ["Visible cameras only", "Sample return", "A seismometer network", "Radar to reveal surface geology and topography"], "answer": 3, "explain": "VERITAS's radar will see through clouds to map deformation and volcanism."}, {"cat": 5, "q": "Perseverance's main jobs in Jezero Crater include…", "options": ["Drilling to Mars's core", "Melting polar ice", "Building a base", "Searching for signs of past life and caching rock samples"], "answer": 3, "explain": "Perseverance collects sealed sample tubes for possible future return to Earth."}, {"cat": 5, "q": "MOXIE on Perseverance demonstrated…", "options": ["Making oxygen from Mars's CO₂ atmosphere", "3D printing houses", "Making water from rock", "Growing plants"], "answer": 0, "explain": "MOXIE produced oxygen, a step toward life support and propellant on Mars."}, {"cat": 5, "q": "Mars Reconnaissance Orbiter's HiRISE camera provides…", "options": ["Samples of Phobos", "Weather forecasts for Earth", "The sharpest images of Mars's surface from orbit", "Radar maps of Venus"], "answer": 2, "explain": "HiRISE resolves features smaller than a desk, guiding lander safety."}, {"cat": 5, "q": "MAVEN's mission at Mars is to study…", "options": ["Martian moons' composition", "How Mars's upper atmosphere escapes to space", "Underground oceans directly", "Ancient river deltas"], "answer": 1, "explain": "MAVEN measures atmospheric loss to explain how Mars dried out."}, {"cat": 5, "q": "The Galileo spacecraft's magnetometer helped discover…", "options": ["Titan's lakes", "Enceladus's plumes", "Evidence for Europa's subsurface ocean", "Makemake's moon"], "answer": 2, "explain": "Europa's induced magnetic field, measured by Galileo, implied a salty ocean."}, {"cat": 5, "q": "Europa Clipper will investigate Europa's ocean mainly by…", "options": ["Sample return", "Landing and drilling", "Repeated flybys with radar, magnetometer, and cameras", "Orbiting Europa for a decade"], "answer": 2, "explain": "Clipper will fly by Europa ~50 times, sounding the ice shell with ice-penetrating radar."}, {"cat": 5, "q": "ESA's JUICE mission will eventually orbit which moon?", "options": ["Europa", "Enceladus", "Ganymede", "Titan"], "answer": 2, "explain": "JUICE will tour Jupiter's icy moons and finish in orbit around Ganymede."}, {"cat": 5, "q": "Cassini-Huygens explored…", "options": ["Jupiter and Europa", "Mars and Phobos", "Saturn, Titan, and Enceladus; Huygens landed on Titan", "Venus"], "answer": 2, "explain": "Cassini orbited Saturn 13 years; Huygens parachuted onto Titan in 2005."}, {"cat": 5, "q": "Dragonfly is a rotorcraft that will fly on…", "options": ["Europa", "Venus", "Titan", "Mars"], "answer": 2, "explain": "Dragonfly will hop between sites on Titan, sampling organic chemistry."}, {"cat": 5, "q": "OSIRIS-REx's sample from Bennu helps scientists study…", "options": ["Dinosaur fossils", "Solar wind only", "Moon rocks", "Early solar system material and organic building blocks"], "answer": 3, "explain": "Pristine asteroid material records conditions before planets formed."}, {"cat": 5, "q": "Rosetta's Philae lander was the first to…", "options": ["Land on a comet nucleus", "Land on Titan", "Orbit Mercury", "Return asteroid samples"], "answer": 0, "explain": "Philae touched down on 67P in 2014 despite bouncing."}, {"cat": 5, "q": "The Kepler space telescope found thousands of exoplanets using…", "options": ["Radial velocity", "Direct imaging", "Microlensing only", "The transit method, staring at one patch of sky"], "answer": 3, "explain": "Kepler watched 150,000 stars for periodic dimming."}, {"cat": 5, "q": "JWST observes mainly in…", "options": ["Visible light from low Earth orbit", "X-rays", "Radio waves", "Infrared light, from a halo orbit at Sun-Earth L2"], "answer": 3, "explain": "JWST's cold infrared eye studies exoplanet atmospheres and early galaxies."}, {"cat": 5, "q": "The Roman Space Telescope will excel at…", "options": ["Landing on asteroids", "Wide-field surveys, microlensing exoplanets, and coronagraph imaging", "Solar weather only", "Drilling ice"], "answer": 1, "explain": "Roman's huge field of view and coronagraph will survey planets and dark energy."}, {"cat": 5, "q": "Why send a descent probe to Venus instead of only orbiters?", "options": ["To directly measure atmospheric gases and chemistry that remote sensing can't", "Probes are cheaper than rockets", "Orbiters can't reach Venus", "To take selfies"], "answer": 0, "explain": "In-situ measurements, especially noble gases, reveal Venus's history of water loss."}, {"cat": 6, "q": "A planet moves twice as far from its star. The starlight flux it receives becomes…", "options": ["Half as much", "One eighth as much", "One quarter as much", "The same"], "answer": 2, "explain": "Flux follows the inverse-square law: 1/2² = 1/4."}, {"cat": 6, "q": "A planet's albedo rises from 0 to 0.5. The fraction of starlight it absorbs…", "options": ["Drops to 0%", "Rises to 150%", "Stays 100%", "Drops from 100% to 50%"], "answer": 3, "explain": "Absorbed fraction = 1 − albedo."}, {"cat": 6, "q": "By the Stefan–Boltzmann law, if a star's temperature doubles, its radiated power per area…", "options": ["Increases 8 times", "Increases 16 times", "Increases 4 times", "Doubles"], "answer": 1, "explain": "Power ∝ T⁴, and 2⁴ = 16."}, {"cat": 6, "q": "Wien's law: a hotter star's peak wavelength is…", "options": ["Longer (redder)", "Unchanged", "In the radio", "Shorter (bluer)"], "answer": 3, "explain": "λmax ∝ 1/T, so hotter objects peak at shorter wavelengths."}, {"cat": 6, "q": "A planet orbits at 4 AU from a Sun-like star. Using Kepler's third law (P² = a³), its period is…", "options": ["2 years", "8 years", "16 years", "4 years"], "answer": 1, "explain": "P² = 4³ = 64, so P = 8 years."}, {"cat": 6, "q": "Two planets orbit the same star; one is 9 times farther. Its orbital period is…", "options": ["27 times longer", "9 times longer", "3 times longer", "81 times longer"], "answer": 0, "explain": "P ∝ a^(3/2); 9^(3/2) = 27."}, {"cat": 6, "q": "Escape velocity from a planet depends on…", "options": ["Its moons", "Its temperature", "Its albedo", "Its mass and radius: v = √(2GM/R)"], "answer": 3, "explain": "More mass or smaller radius means a deeper gravity well."}, {"cat": 6, "q": "If you double your distance from a planet's center, its gravitational pull on you…", "options": ["Falls to one eighth", "Stays the same", "Halves", "Falls to one quarter"], "answer": 3, "explain": "Gravity follows an inverse-square law."}, {"cat": 6, "q": "Tidal forces scale roughly as 1/r³. Doubling the distance makes tides…", "options": ["Twice as strong", "Half as strong", "One eighth as strong", "One quarter as strong"], "answer": 2, "explain": "2³ = 8, so tides weaken by a factor of 8."}, {"cat": 6, "q": "A star's spectral line shifts by 1 part in 10,000 (Δλ/λ = 0.0001). With c = 300,000 km/s, its radial velocity is…", "options": ["3 km/s", "30 km/s", "300 km/s", "0.3 km/s"], "answer": 1, "explain": "v = c × Δλ/λ = 300,000 × 0.0001 = 30 km/s."}, {"cat": 6, "q": "A sealed gas container is heated so absolute temperature doubles at fixed volume. Pressure…", "options": ["Halves", "Doubles", "Quadruples", "Stays the same"], "answer": 1, "explain": "Ideal gas law: P ∝ T when V and n are fixed."}, {"cat": 6, "q": "The Arrhenius equation says reaction rates as temperature rises…", "options": ["Decrease", "Stay constant", "Increase by exactly 1% per degree", "Increase exponentially, not just linearly"], "answer": 3, "explain": "Rate ∝ e^(−Ea/RT): small warming can speed chemistry a lot."}, {"cat": 6, "q": "A transit dims a star by 1%. The planet's radius is about…", "options": ["Half", "One tenth the star's radius", "Equal to the star's", "One hundredth"], "answer": 1, "explain": "Depth = (Rp/R★)² = 0.01, so Rp/R★ = 0.1."}, {"cat": 6, "q": "Planet A gets 16 times the flux of planet B (same albedo). A's equilibrium temperature is…", "options": ["Twice B's (in kelvin)", "16 times B's", "4 times B's", "The same"], "answer": 0, "explain": "T ∝ flux^(1/4); 16^(1/4) = 2."}, {"cat": 6, "q": "A moon orbits with kinetic energy K. For a circular orbit, its gravitational potential energy is…", "options": ["−2K", "−K", "Zero", "+2K"], "answer": 0, "explain": "In a circular orbit, PE = −2×KE, so total energy = −K."}, {"cat": 6, "q": "Light takes about 8 minutes from Sun to Earth (1 AU). To reach 5 AU it takes about…", "options": ["40 minutes", "13 minutes", "8 minutes", "64 minutes"], "answer": 0, "explain": "Travel time scales with distance: 5 × 8 = 40 minutes."}, {"cat": 6, "q": "A spherical asteroid's radius doubles (same density). Its mass becomes…", "options": ["16 times greater", "2 times greater", "4 times greater", "8 times greater"], "answer": 3, "explain": "Volume ∝ r³, and 2³ = 8."}, {"cat": 6, "q": "Order of magnitude: a 10 km ice shell on a 1,500 km-radius moon is roughly what fraction of the radius?", "options": ["About half", "About equal", "About 1/150 — under 1%", "About 10%"], "answer": 2, "explain": "10/1500 ≈ 0.007, less than one percent."}];
+const STAGES = [[0,"🥚","Space Egg"],[50,"🐣","Hatchling"],[150,"☄️","Comet Cub"],[300,"🪐","Planet Pal"],[550,"🚀","Star Voyager"],[900,"🌌","Nebula Knight"],[1400,"🛡️","Galaxy Guardian"],[2100,"👑","Cosmic Legend"]];
+const SPECIES = ["🦊","🐙","👽","🦉","🐢","🦄","🐸","🤖"];
+const COLORS = ["#ffb703","#4cc9f0","#2ec4b6","#ef476f","#9b5de5","#f15bb5","#00bbf9","#80ed99"];
+const KEY = "solar-system-trainer-v1";
+let store;
+try { store = JSON.parse(localStorage.getItem(KEY)); } catch(e) { store = null; }
+if (!store || !Array.isArray(store.profiles) || !store.profiles.length) {
+  store = { profiles: [ mkProfile("William","🦊",COLORS[0]), mkProfile("Liam","🐙",COLORS[1]) ], currentId: null };
+  store.currentId = store.profiles[0].id; save();
+}
+function mkProfile(name, species, color){
+  return { id: "p"+Date.now()+Math.random().toString(36).slice(2,7), name:name, species:species, color:color, xp:0, streak:0, bestStreak:0, stats:{} };
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
+function current(){ return store.profiles.find(p=>p.id===store.currentId) || store.profiles[0]; }
+function stageOf(xp){ let s=STAGES[0]; for(const st of STAGES){ if(xp>=st[0]) s=st; } return s; }
+function nextStage(xp){ for(const st of STAGES){ if(xp<st[0]) return st; } return null; }
+function levelOf(xp){ return Math.floor(Math.sqrt(xp/50))+1; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+let selSpecies = SPECIES[0], selColor = COLORS[0];
+function renderHome(){
+  const cur = current();
+  document.getElementById("profiles").innerHTML = store.profiles.map(p=>{
+    const st = stageOf(p.xp), nx = nextStage(p.xp);
+    const pct = nx ? Math.min(100, Math.round(100*(p.xp-st[0])/(nx[0]-st[0]))) : 100;
+    return `<button class="profile ${p.id===cur.id?"active":""}" data-id="${p.id}" style="box-shadow:inset 0 0 0 2px ${p.color}">
+      <div class="avatar">${st[1]}${p.species}</div><div class="pname">${esc(p.name)}</div>
+      <div class="stage">${st[2]}</div>
+      <div class="meta">Level ${levelOf(p.xp)} · ${p.xp} XP · 🔥 streak ${p.streak}</div>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+      <div class="meta">${nx ? (nx[0]-p.xp)+" XP to "+nx[2] : "Max evolution!"}</div></button>`;
+  }).join("");
+  document.querySelectorAll(".profile").forEach(el=>el.onclick=()=>{ store.currentId=el.dataset.id; save(); renderHome(); });
+  document.getElementById("cats").innerHTML = CATS.map((c,i)=>{
+    const s = cur.stats[i]||{c:0,t:0};
+    const pct = s.t ? Math.round(100*s.c/s.t) : 0;
+    return `<button class="cat" data-cat="${i}"><b>${esc(c)}</b>
+      <span class="meta">${QUESTIONS.filter(q=>q.cat===i).length} questions · mastery ${s.t?pct+"% ("+s.c+"/"+s.t+")":"not started"}</span>
+      <div class="bar"><div style="width:${pct}%"></div></div></button>`;
+  }).join("");
+  document.querySelectorAll(".cat").forEach(el=>el.onclick=()=>startQuiz("cat", +el.dataset.cat));
+  const sorted = store.profiles.slice().sort((a,b)=>b.xp-a.xp);
+  document.getElementById("board").innerHTML = "<table><tr><th>#</th><th>Player</th><th>Evolution</th><th>Level</th><th>XP</th><th>Best streak</th></tr>"+
+    sorted.map((p,i)=>`<tr><td>${["🥇","🥈","🥉"][i]||(i+1)}</td><td>${stageOf(p.xp)[1]}${p.species} ${esc(p.name)}</td><td>${stageOf(p.xp)[2]}</td><td>${levelOf(p.xp)}</td><td>${p.xp}</td><td>🔥 ${p.bestStreak}</td></tr>`).join("")+"</table>";
+  document.getElementById("speciesPick").innerHTML = SPECIES.map(s=>`<button data-s="${s}" class="${s===selSpecies?"sel":""}">${s}</button>`).join("");
+  document.querySelectorAll("#speciesPick button").forEach(b=>b.onclick=()=>{ selSpecies=b.dataset.s; renderHome(); });
+  document.getElementById("colorPick").innerHTML = COLORS.map(c=>`<button data-c="${c}" class="swatch ${c===selColor?"sel":""}" style="background:${c}" aria-label="color"></button>`).join("");
+  document.querySelectorAll("#colorPick button").forEach(b=>b.onclick=()=>{ selColor=b.dataset.c; renderHome(); });
+}
+document.getElementById("btnCreate").onclick = ()=>{
+  const name = document.getElementById("newName").value.trim();
+  if(!name){ alert("Please enter a name first!"); return; }
+  const p = mkProfile(name, selSpecies, selColor);
+  store.profiles.push(p); store.currentId = p.id;
+  document.getElementById("newName").value=""; save(); renderHome();
+};
+document.getElementById("btnMixed").onclick = ()=>startQuiz("mixed");
+document.getElementById("btnFightCpu").onclick = ()=>startQuiz("cpu");
+document.getElementById("btnFightPass").onclick = ()=>{
+  const cur = current(), others = store.profiles.filter(p=>p.id!==cur.id);
+  const box = document.getElementById("passPick");
+  if(!others.length){ box.innerHTML = "<p class='meta'>Create another profile below first, then come back!</p>"; box.classList.remove("hidden"); return; }
+  box.innerHTML = "<p class='meta' style='margin-bottom:8px'>"+esc(cur.name)+" challenges… pick the opponent:</p>" +
+    others.map(p=>`<button class="btn ghost" data-opp="${p.id}" style="margin:0 8px 8px 0">${stageOf(p.xp)[1]}${p.species} ${esc(p.name)}</button>`).join("");
+  box.classList.remove("hidden");
+  box.querySelectorAll("[data-opp]").forEach(b=>b.onclick=()=>{ box.classList.add("hidden"); startQuiz("pass", b.dataset.opp); });
+};
+
+/* ---------- quiz engine ---------- */
+let S = null, timerId = null;
+function pickQuestions(mode, arg){
+  let pool;
+  if(mode==="cat"){ pool = QUESTIONS.filter(q=>q.cat===arg); return shuffle(pool).slice(0,10); }
+  // Mixed & fights: Math & Physics (cat 6) weighted double
+  pool = QUESTIONS.concat(QUESTIONS.filter(q=>q.cat===6));
+  const seen = new Set(), out = [];
+  for(const q of shuffle(pool)){ if(!seen.has(q.q)){ seen.add(q.q); out.push(q); } if(out.length>=(mode==="mixed"?10:40)) break; }
+  return out;
+}
+function startQuiz(mode, arg){
+  const cur = current();
+  S = { mode:mode, qs:pickQuestions(mode,arg), idx:0, correct:0, answered:false,
+        p1:cur, p2:null, hp1:100, hp2:100, turn:0, over:false };
+  if(mode==="cpu") S.p2 = { name:"CPU Comet", species:"☄️", xp:600 };
+  if(mode==="pass") S.p2 = store.profiles.find(p=>p.id===arg);
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  document.getElementById("fightCard").classList.toggle("hidden", !(mode==="cpu"||mode==="pass"));
+  window.scrollTo(0,0);
+  showQuestion();
+}
+function activePlayer(){ return (S.mode==="pass" && S.turn===1) ? S.p2 : S.p1; }
+function renderFight(){
+  const a=S.p1, b=S.p2;
+  document.getElementById("f1Avatar").textContent = stageOf(a.xp)[1]+a.species;
+  document.getElementById("f2Avatar").textContent = stageOf(b.xp)[1]+b.species;
+  document.getElementById("f1Name").textContent = a.name;
+  document.getElementById("f2Name").textContent = b.name;
+  document.getElementById("f1Hp").style.width = Math.max(0,S.hp1)+"%";
+  document.getElementById("f2Hp").style.width = Math.max(0,S.hp2)+"%";
+  document.getElementById("f1HpText").textContent = Math.max(0,S.hp1)+" HP";
+  document.getElementById("f2HpText").textContent = Math.max(0,S.hp2)+" HP";
+}
+function startTimer(){
+  stopTimer();
+  if(!(S.mode==="cpu"||S.mode==="pass")) return;
+  let left = 30;
+  const bar = document.getElementById("timerbar");
+  bar.style.width = "100%";
+  timerId = setInterval(()=>{
+    left--; bar.style.width = Math.max(0,100*left/30)+"%";
+    if(left<=0){ stopTimer(); answer(-1); }
+  },1000);
+}
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+function showQuestion(){
+  S.answered = false;
+  const q = S.qs[S.idx];
+  document.getElementById("qCat").textContent = "📚 "+CATS[q.cat];
+  document.getElementById("qProg").textContent = "Question "+(S.idx+1)+" / "+S.qs.length;
+  document.getElementById("qTurn").textContent = S.mode==="pass" ? "🎯 "+activePlayer().name+"'s turn" : "";
+  document.getElementById("qText").textContent = q.q;
+  document.getElementById("qExplain").classList.add("hidden");
+  document.getElementById("qBanner").classList.add("hidden");
+  document.getElementById("btnNext").classList.add("hidden");
+  const order = shuffle(q.options.map((t,i)=>({t:t, ok:i===q.answer})));
+  document.getElementById("qOpts").innerHTML = order.map((o,i)=>`<button class="opt" data-ok="${o.ok?1:0}">${"ABCD"[i]}. ${esc(o.t)}</button>`).join("");
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b));
+  if(S.mode==="cpu"||S.mode==="pass") renderFight();
+  startTimer();
+}
+function award(p, q, ok){
+  const st = p.stats[q.cat] || (p.stats[q.cat]={c:0,t:0});
+  st.t++;
+  let gained = 0;
+  if(ok){ st.c++; p.streak++; p.bestStreak=Math.max(p.bestStreak,p.streak);
+    gained = 10 + Math.min(10, 2*(p.streak-1)); p.xp += gained; }
+  else p.streak = 0;
+  return gained;
+}
+function answer(btn){
+  if(S.answered || S.over) return;
+  S.answered = true; stopTimer();
+  const q = S.qs[S.idx];
+  const ok = btn !== -1 && btn.dataset.ok === "1";
+  document.querySelectorAll(".opt").forEach(b=>{
+    b.disabled = true;
+    if(b.dataset.ok==="1") b.classList.add("correct");
+    else if(b===btn) b.classList.add("wrong");
+  });
+  const me = activePlayer();
+  const gained = award(me, q, ok);
+  if(ok) S.correct++;
+  let msg = (ok ? "✅ Correct! +"+gained+" XP" : (btn===-1 ? "⏰ Time's up!" : "❌ Not quite.")) + " " + q.explain;
+  if(S.mode==="cpu"){
+    if(ok){ S.hp2 -= 25; msg += " 💥 Direct hit — CPU Comet loses 25 HP!"; }
+    else { S.hp1 -= 20; msg += " ☄️ CPU Comet hits back — you lose 20 HP!"; }
+    renderFight();
+  } else if(S.mode==="pass"){
+    if(ok){ if(S.turn===0) S.hp2-=25; else S.hp1-=25; msg += " 💥 Direct hit!"; }
+    else msg += " No damage this turn.";
+    renderFight();
+  }
+  save();
+  const ex = document.getElementById("qExplain");
+  ex.textContent = msg; ex.classList.remove("hidden");
+  const fightOver = (S.mode==="cpu"||S.mode==="pass") && (S.hp1<=0 || S.hp2<=0);
+  const lastQ = S.idx >= S.qs.length-1;
+  const next = document.getElementById("btnNext");
+  next.textContent = (fightOver || lastQ) ? "See results 🏁" : "Next ➜";
+  next.classList.remove("hidden");
+  next.onclick = ()=>{
+    if(fightOver || lastQ) return finish();
+    S.idx++; if(S.mode==="pass") S.turn = 1-S.turn;
+    showQuestion();
+  };
+}
+function finish(){
+  S.over = true; stopTimer();
+  let banner;
+  if(S.mode==="cpu"||S.mode==="pass"){
+    const winner = S.hp1===S.hp2 ? null : (S.hp1>S.hp2 ? S.p1 : S.p2);
+    if(winner && winner!==S.p2 || (winner && S.mode==="pass")){ winner.xp += 30; }
+    banner = winner ? "🏆 "+winner.name+" wins the Avatar Fight! (+30 XP bonus)" : "🤝 It's a tie!";
+    save();
+  } else {
+    banner = "🎉 Done! You got "+S.correct+" / "+S.qs.length+" correct.";
+  }
+  document.getElementById("qText").textContent = banner;
+  document.getElementById("qOpts").innerHTML = "";
+  document.getElementById("qExplain").classList.add("hidden");
+  document.getElementById("qCat").textContent = "";
+  document.getElementById("qProg").textContent = "";
+  document.getElementById("qTurn").textContent = "";
+  const next = document.getElementById("btnNext");
+  next.textContent = "🏠 Back home"; next.classList.remove("hidden");
+  next.onclick = goHome;
+  if(S.mode==="cpu"||S.mode==="pass") renderFight();
+}
+function goHome(){
+  stopTimer(); S=null;
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+  renderHome(); window.scrollTo(0,0);
+}
+document.getElementById("btnQuit").onclick = goHome;
+renderHome();
+</script>
+</body>
+</html>
